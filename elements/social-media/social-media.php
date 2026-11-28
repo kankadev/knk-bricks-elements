@@ -74,7 +74,7 @@ class KNK_Social_Media_Element extends KNK_Base_Element
             'fa-linkedin' => 'linkedin', 'fa-linkedin-in' => 'linkedin-in',
             'fa-github' => 'github', 'fa-xing' => 'xing',
             'fa-xing-square' => 'square-xing', 'fa-square-xing' => 'square-xing',
-            'fa-telegram' => 'telegram',
+            'fa-telegram' => 'telegram', 'fa-instagram' => 'instagram',
         ];
         $name = '';
         foreach (preg_split('/\s+/', trim($classes)) as $token) {

@@ -78,7 +78,7 @@ The Social Media element offers **Use bundled SVG icons**, disabled by default.
 Existing `knk-social-media` options, field names, saved icon classes, URLs and font
 output remain unchanged unless this is explicitly enabled per element.
 
-Bundled icons cover WhatsApp, Skype, LinkedIn, GitHub, XING and Telegram, including
+Bundled icons cover Instagram, WhatsApp, Skype, LinkedIn, GitHub, XING and Telegram, including
 legacy aliases such as `fa fa-xing-square`. Unsupported icons and extra modifiers
 (e.g. `fa-spin` or custom classes) retain the original font markup. This fallback
 still needs the site's existing Font Awesome stylesheet. No stylesheet is dequeued

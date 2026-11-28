@@ -45,7 +45,7 @@ try {
     foreach (['../whatsapp', 'fa-whatsapp fa-github', 'fa-whatsapp fa-spin', '<script>', '', 'fa-unknown'] as $invalid) {
         $check(KNK_Social_Media_Element::bundled_icon($invalid) === '', 'Unsafe or ambiguous input must not resolve');
     }
-    foreach (['fa fa-whatsapp', 'fab fa-skype', 'fa-brands fa-linkedin', 'fa fa-linkedin-in', 'fa fa-github', 'fa fa-xing-square', 'fa-square-xing', 'fa-xing', 'fa-telegram'] as $valid) {
+    foreach (['fa fa-whatsapp', 'fab fa-skype', 'fa-brands fa-linkedin', 'fa fa-linkedin-in', 'fa fa-github', 'fa fa-xing-square', 'fa-square-xing', 'fa-xing', 'fa-telegram', 'fa fa-instagram'] as $valid) {
         $check(strpos(KNK_Social_Media_Element::bundled_icon($valid), '<svg') !== false, 'Bundled alias missing');
     }
     $element = new KNK_Social_Media_Element();
