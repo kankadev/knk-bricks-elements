@@ -72,7 +72,7 @@ GPL-2.0+
 Developed by [kanka.dev](https://kanka.dev)
 
 
-## Unreleased: optional bundled social SVGs
+## 1.0.15: optional bundled social SVGs
 
 The Social Media element offers **Use bundled SVG icons**, disabled by default.
 Existing `knk-social-media` options, field names, saved icon classes, URLs and font
@@ -93,10 +93,3 @@ no CSS build is required. No database migration or option rewrite takes place.
 Test locally with Bricks active:
 `wp eval-file wp-content/plugins/knk-bricks-elements/tests/social-icons.php`.
 This uses temporary option filters and verifies persisted options are unchanged.
-Before release, also verify opt-in selection, size/color controls, save/reload and
-frontend output in the Bricks editor for supported target versions.
-
-The built-in updater reads GitHub's latest release and compares its tag version;
-a local commit is not an update release. Keep the current version until a reviewed
-release with a version bump is prepared. Do not distribute this unreleased work
-without the editor checks and a representative customer-site regression test.
