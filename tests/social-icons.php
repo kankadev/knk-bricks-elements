@@ -48,6 +48,16 @@ try {
     foreach (['fa fa-whatsapp', 'fab fa-skype', 'fa-brands fa-linkedin', 'fa fa-linkedin-in', 'fa fa-github', 'fa fa-xing-square', 'fa-square-xing', 'fa-xing', 'fa-telegram', 'fa fa-instagram'] as $valid) {
         $check(strpos(KNK_Social_Media_Element::bundled_icon($valid), '<svg') !== false, 'Bundled alias missing');
     }
+    $empty = static function () { return ['knk_social_media_repeater' => []]; };
+    add_filter('pre_option_knk-social-media', $empty, 20);
+    try {
+        $preview = $render(['previewEmpty' => true]);
+        $check(substr_count($preview, '<svg') === 3 && strpos($preview, '<a ') === false, 'Preview has three unlinked examples');
+        $check(strpos($render([]), '<svg') === false, 'Preview is opt-in');
+    } finally {
+        remove_filter('pre_option_knk-social-media', $empty, 20);
+    }
+    $check(strpos($render(['previewEmpty' => true]), 'role="img"') === false, 'Configured profiles replace the preview');
     $element = new KNK_Social_Media_Element();
     $element->set_controls();
     $check($element->controls['svgIcons']['default'] === false, 'Opt-in must stay disabled by default');

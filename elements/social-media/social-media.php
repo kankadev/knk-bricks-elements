@@ -27,6 +27,12 @@ class KNK_Social_Media_Element extends KNK_Base_Element
             'description' => esc_html__('Optional. Keeps saved selections; unsupported icons and modifiers retain their existing font output.', 'knk-bricks-elements'),
             'default' => false,
         ];
+        $this->controls['previewEmpty'] = [
+            'tab' => 'content',
+            'label' => esc_html__('Beispielsymbole ohne eingerichtete Profile anzeigen', 'knk-bricks-elements'),
+            'type' => 'checkbox',
+            'default' => false,
+        ];
         $this->controls['iconSize'] = [
             'tab' => 'content',
             'label' => esc_html__('Icon Size', 'bricks'),
@@ -115,6 +121,13 @@ class KNK_Social_Media_Element extends KNK_Base_Element
 
         if (is_array($repeater)) {
             echo "<div {$this->render_attributes('_root')}>";
+            if (!empty($this->settings['previewEmpty']) && !array_filter(array_column($repeater, 'knk_social_media_url'))) {
+                echo '<span role="img" aria-label="' . esc_attr__('Beispielsymbole für Social Media', 'knk-bricks-elements') . '">';
+                foreach (['fa-instagram', 'fa-linkedin', 'fa-github'] as $icon) {
+                    echo '<span class="knk-social-icon knk-social-icon--svg">' . self::bundled_icon($icon) . '</span> ';
+                }
+                echo '</span>';
+            }
             foreach ($repeater as $social_media) {
                 $channel = isset($social_media['knk_social_media_kanal'])
                     ? $social_media['knk_social_media_kanal']

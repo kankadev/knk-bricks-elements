@@ -61,43 +61,42 @@ class KNK_Contact_Info_Element extends KNK_Base_Element
 
     public function render()
     {
-        $options = get_option('knk-kontaktinformationen');
-        $info_type = $this->settings['info_type'];
+        $options = get_option('knk-kontaktinformationen', []);
+        $type = $this->settings['info_type'] ?? '';
+        $value = $options[$type] ?? '';
+        if (!is_string($value) || trim($value) === '') {
+            return;
+        }
 
-        echo '<div class="knk-contact-info ' . $info_type . '">';
-
-        if (isset($this->settings['linking']) && $this->settings['linking'] && $info_type !== 'knk_address') {
-
-            if ($info_type === 'knk_email') {
-                echo '<a href="mailto:' . esc_attr($options[$info_type]) . '" title="E-Mail an ' . esc_attr($options[$info_type]) . ' schreiben.">';
-            } elseif ($info_type === 'knk_phonenumber_view' || $info_type === 'knk_phonenumber_value') {
-                echo '<a href="tel:' . esc_attr($options['knk_phonenumber_value']) . '" title="' . esc_attr($options['knk_phonenumber_view']) . '">';
-            } else {
-                echo '<a href="' . esc_url($options[$info_type]) . '">';
+        $href = '';
+        if (!empty($this->settings['linking'])) {
+            if ($type === 'knk_email' && is_email($value)) {
+                $href = 'mailto:' . $value;
+            } elseif (in_array($type, ['knk_phonenumber_view', 'knk_phonenumber_value'], true)) {
+                $number = trim($options['knk_phonenumber_value'] ?? '');
+                if ($number !== '') {
+                    $href = 'tel:' . $number;
+                }
+            } elseif ($type !== 'knk_address') {
+                $href = esc_url($value);
             }
         }
 
-        if (isset($this->settings['icons']) && $this->settings['icons']) {
-            switch ($info_type) {
-                case 'knk_email':
-                    echo '<i class="fa-solid fa-envelope"></i>';
-                    break;
-                case 'knk_phonenumber_view':
-                    echo '<i class="fa-solid fa-phone"></i>';
-                    break;
-                case 'knk_phonenumber_value':
-                    echo '<i class="fa-solid fa-phone"></i>';
-                    break;
-                case 'knk_address':
-                    echo '<i class="fa-solid fa-map-marker-alt"></i>';
-                    break;
-            }
+        echo '<div class="knk-contact-info ' . esc_attr($type) . '">';
+        if ($href !== '') {
+            echo '<a href="' . esc_url($href) . '">';
         }
-
-
-        echo isset($options[$info_type]) ? ($info_type === 'knk_address' ? nl2br(esc_html($options[$info_type])) : esc_html($options[$info_type])) : '';
-
-        if (isset($this->settings['linking']) && $this->settings['linking']) {
+        $icons = [
+            'knk_email' => 'fa-envelope',
+            'knk_phonenumber_view' => 'fa-phone',
+            'knk_phonenumber_value' => 'fa-phone',
+            'knk_address' => 'fa-map-marker-alt',
+        ];
+        if (!empty($this->settings['icons']) && isset($icons[$type])) {
+            echo '<i class="fa-solid ' . $icons[$type] . '" aria-hidden="true"></i> ';
+        }
+        echo $type === 'knk_address' ? nl2br(esc_html($value)) : esc_html($value);
+        if ($href !== '') {
             echo '</a>';
         }
         echo '</div>';
