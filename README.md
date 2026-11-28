@@ -93,3 +93,18 @@ no CSS build is required. No database migration or option rewrite takes place.
 Test locally with Bricks active:
 `wp eval-file wp-content/plugins/knk-bricks-elements/tests/social-icons.php`.
 This uses temporary option filters and verifies persisted options are unchanged.
+
+## 1.0.16: optional Bricks icon-font subsets
+
+The common frontend loader activates when the active stylesheet directory contains
+`inc/icon-subsets/profile.json`. Keep the profile, licensed WOFF2 files and their
+notices in the site project, outside this plugin. Sites without a profile and
+Bricks builder sessions use the native stylesheets. A missing or changed source
+or subset disables only that face. Characters outside its Unicode range still
+resolve to the original font.
+
+Each profile entry is keyed by `brands`, `solid`, `ionicons` or `themify` and
+specifies a local WOFF2 `file` and a list of integer Unicode `codes`. Prepare a
+working copy, then run `python tools/build-icon-subsets.py BRICKS_THEME PROFILE_DIR`
+with fonttools and brotli installed. This writes the font files and SHA-256 values.
+Deploy the verified profile with its files and refresh the site's HTML cache.

@@ -3,7 +3,7 @@
  * Plugin Name: kanka.dev Bricks Elements
  * Plugin URI: https://github.com/kankadev/knk-bricks-elements
  * Description: Custom Bricks Builder elements by kanka.dev
- * Version: 1.0.15
+ * Version: 1.0.16
  * Author: kanka.dev
  * Author URI: https://kanka.dev
  * Text Domain: knk-bricks-elements
@@ -17,7 +17,7 @@
  * @package  KNK_Bricks_Elements
  * @author   kanka.dev <mail@kanka.dev>
  * @license  https://www.gnu.org/licenses/gpl-2.0.html GPL-2.0+
- * @version  GIT: 1.0.15
+ * @version  GIT: 1.0.16
  * @link     https://kanka.dev
  */
 
@@ -28,13 +28,14 @@ if (!defined('ABSPATH')) {
 
 // Define plugin constants
 define('KNK_BRICKS_ELEMENTS_SLUG', 'knk-bricks-elements');
-define('KNK_BRICKS_ELEMENTS_VERSION', '1.0.15');
+define('KNK_BRICKS_ELEMENTS_VERSION', '1.0.16');
 define('KNK_BRICKS_ELEMENTS_DIR', plugin_dir_path(__FILE__));
 define('KNK_BRICKS_ELEMENTS_URL', plugin_dir_url(__FILE__));
 
 // Include required files
 require_once KNK_BRICKS_ELEMENTS_DIR . 'includes/class-github-updater.php';
 require_once KNK_BRICKS_ELEMENTS_DIR . 'includes/class-settings.php';
+require_once KNK_BRICKS_ELEMENTS_DIR . 'includes/icon-subsets.php';
 require_once KNK_BRICKS_ELEMENTS_DIR . 'includes/dashboard-widget.php';
 
 // Initialize GitHub Updater

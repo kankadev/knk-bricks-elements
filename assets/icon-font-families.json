@@ -1,0 +1,26 @@
+{
+  "brands": {
+    "family": "Font Awesome 6 Brands",
+    "weight": 400,
+    "display": "block",
+    "source": "fontawesome/fa-brands-400.woff2"
+  },
+  "solid": {
+    "family": "Font Awesome 6 Solid",
+    "weight": 900,
+    "display": "block",
+    "source": "fontawesome/fa-solid-900.woff2"
+  },
+  "ionicons": {
+    "family": "Ionicons",
+    "weight": 400,
+    "display": "swap",
+    "source": "ionicons/ionicons.woff2"
+  },
+  "themify": {
+    "family": "themify",
+    "weight": 400,
+    "display": "auto",
+    "source": "themify/themify.woff"
+  }
+}
