@@ -7,6 +7,7 @@
  * Author: kanka.dev
  * Author URI: https://kanka.dev
  * Text Domain: knk-bricks-elements
+ * Update URI: https://github.com/kankadev/knk-bricks-elements
  * GitHub Plugin URI: kankadev/knk-bricks-elements
  * GitHub Branch: main
  * Requires PHP: 7.4

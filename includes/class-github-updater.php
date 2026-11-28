@@ -17,7 +17,6 @@ class KNK_Bricks_Elements_GitHub_Updater {
     private $repo;
     private $plugin_file;
     private $github_api_result;
-    private $access_token;
 
     /**
      * Constructor
@@ -25,17 +24,15 @@ class KNK_Bricks_Elements_GitHub_Updater {
      * @param string $plugin_file
      * @param string $github_username
      * @param string $github_repo
-     * @param string $access_token (optional)
      */
-    public function __construct($plugin_file, $github_username, $github_repo, $access_token = '') {
+    public function __construct($plugin_file, $github_username, $github_repo) {
         $this->plugin_file = $plugin_file;
         $this->username = $github_username;
         $this->repo = $github_repo;
-        $this->access_token = $access_token;
 
         add_filter('pre_set_site_transient_update_plugins', array($this, 'check_update'));
         add_filter('plugins_api', array($this, 'plugin_popup'), 10, 3);
-        add_filter('upgrader_post_install', array($this, 'after_install'), 10, 3);
+        add_filter('upgrader_source_selection', array($this, 'select_source'), 10, 4);
         
         // Read raw headers during bootstrap; translating here runs before init.
         $this->plugin_data = get_plugin_data($this->plugin_file, false, false);
@@ -54,15 +51,10 @@ class KNK_Bricks_Elements_GitHub_Updater {
 
         $url = "https://api.github.com/repos/{$this->username}/{$this->repo}/releases/latest";
         
-        if (!empty($this->access_token)) {
-            $url = add_query_arg(array('access_token' => $this->access_token), $url);
-        }
-        
         $response = wp_remote_get($url, array(
-            'headers' => array(
-                'Accept' => 'application/vnd.github.v3+json',
-                'User-Agent' => 'WordPress/' . get_bloginfo('version')
-            )
+            'headers' => array('Accept' => 'application/vnd.github+json'),
+            'redirection' => 0,
+            'timeout' => 10,
         ));
 
         if (is_wp_error($response) || 200 !== wp_remote_retrieve_response_code($response)) {
@@ -71,7 +63,9 @@ class KNK_Bricks_Elements_GitHub_Updater {
 
         $result = json_decode(wp_remote_retrieve_body($response));
         
-        if (empty($result)) {
+        if (!is_object($result) || !empty($result->draft) || !empty($result->prerelease)
+            || !preg_match('/^v[0-9]+\.[0-9]+\.[0-9]+$/D', $result->tag_name ?? '')
+            || ($result->zipball_url ?? '') !== "https://api.github.com/repos/{$this->username}/{$this->repo}/zipball/{$result->tag_name}") {
             return false;
         }
         
@@ -109,12 +103,10 @@ class KNK_Bricks_Elements_GitHub_Updater {
                 return $transient;
             }
             
-            if (!empty($this->access_token)) {
-                $download_url = add_query_arg(array('access_token' => $this->access_token), $download_url);
-            }
 
             $transient->response[$this->slug] = (object) array(
-                'slug' => $this->slug,
+                'slug' => $this->repo,
+                'plugin' => $this->slug,
                 'new_version' => $remote_version,
                 'url' => $this->plugin_data['PluginURI'],
                 'package' => $download_url,
@@ -133,7 +125,7 @@ class KNK_Bricks_Elements_GitHub_Updater {
      * @return object
      */
     public function plugin_popup($result, $action, $args) {
-        if ('plugin_information' !== $action || $args->slug !== $this->slug) {
+        if ('plugin_information' !== $action || ($args->slug ?? '') !== $this->repo) {
             return $result;
         }
 
@@ -151,7 +143,7 @@ class KNK_Bricks_Elements_GitHub_Updater {
 
         $plugin_info = (object) array(
             'name' => $plugin_data['Name'],
-            'slug' => $this->slug,
+            'slug' => $this->repo,
             'version' => $remote_version,
             'author' => $plugin_data['Author'],
             'author_profile' => $plugin_data['AuthorURI'],
@@ -161,8 +153,8 @@ class KNK_Bricks_Elements_GitHub_Updater {
             'downloaded' => 0,
             'last_updated' => isset($repository_info->published_at) ? $repository_info->published_at : '',
             'sections' => array(
-                'description' => $plugin_data['Description'],
-                'changelog' => isset($repository_info->body) ? nl2br($repository_info->body) : '',
+                'description' => wp_kses_post($plugin_data['Description']),
+                'changelog' => isset($repository_info->body) ? nl2br(esc_html($repository_info->body)) : '',
             ),
             'download_link' => isset($repository_info->zipball_url) ? $repository_info->zipball_url : '',
         );
@@ -170,31 +162,23 @@ class KNK_Bricks_Elements_GitHub_Updater {
         return $plugin_info;
     }
 
-    /**
-     * After plugin update
-     * 
-     * @param bool $response
-     * @param array $hook_extra
-     * @param array $result
-     * @return array
-     */
-    public function after_install($response, $hook_extra, $result) {
+    /** Give GitHub source archives the installed plugin's directory before replacement. */
+    public function select_source($source, $remote_source, $upgrader, $extra) {
+        if (is_wp_error($source) || ($extra['plugin'] ?? '') !== $this->slug) {
+            return $source;
+        }
+        if (file_exists(dirname($this->plugin_file) . '/.git')) {
+            return new WP_Error('knk_git_checkout', 'Dieses Entwickler-Checkout bitte über Git aktualisieren.');
+        }
         global $wp_filesystem;
-
-        if (!isset($hook_extra['plugin']) || $hook_extra['plugin'] !== $this->slug) {
-            return $result;
+        $source = untrailingslashit($source);
+        if (!$wp_filesystem->is_file($source . '/' . basename($this->plugin_file))) {
+            return new WP_Error('knk_package', 'Die Plugin-Hauptdatei fehlt im Updatepaket.');
         }
-
-        // Ensure plugin directory name is correct after update
-        $plugin_folder = WP_PLUGIN_DIR . '/' . dirname($this->slug);
-        $wp_filesystem->move($result['destination'], $plugin_folder);
-        $result['destination'] = $plugin_folder;
-
-        // Re-activate plugin
-        if (is_plugin_active($this->slug)) {
-            activate_plugin($this->slug);
+        $destination = trailingslashit($remote_source) . dirname($this->slug);
+        if ($source !== $destination && !$wp_filesystem->move($source, $destination)) {
+            return new WP_Error('knk_directory', 'Das Updatepaket konnte nicht für WordPress vorbereitet werden.');
         }
-
-        return $result;
+        return trailingslashit($destination);
     }
 }
