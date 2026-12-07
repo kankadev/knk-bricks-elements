@@ -108,3 +108,27 @@ specifies a local WOFF2 `file` and a list of integer Unicode `codes`. Prepare a
 working copy, then run `python tools/build-icon-subsets.py BRICKS_THEME PROFILE_DIR`
 with fonttools and brotli installed. This writes the font files and SHA-256 values.
 Deploy the verified profile with its files and refresh the site's HTML cache.
+
+## 1.0.18 – Font Awesome fallback
+
+The public frontend uses a separate font family for each verified Solid or
+Brands profile. The subset takes priority for its listed characters. Other icons
+use the original WOFF2 file in the installed Bricks parent theme. No external
+font service, JavaScript loader or bundled copy of the original font is needed.
+The GitHub update check is separate from frontend font loading.
+
+Existing profiles need no migration. Without a profile, the native Bricks
+styles remain in effect. Keep both original fonts available. When a new icon is
+added in Bricks, rebuilding the profile is optional and only saves transfer.
+After changing a profile, upgrading Bricks or installing this release, refresh
+the page cache. Check both the full and optimized stylesheet if CSS is processed.
+
+### Regression check
+
+Run `wp eval-file wp-content/plugins/knk-bricks-elements/tests/icon-subsets.php`
+with the plugin active. In a fresh browser profile, test a page with only
+profiled icons, such as bars and GitHub. Confirm only the corresponding subsets
+load. Switch to unprofiled icons such as heart and WordPress. Verify both
+icons and their original font requests. Repeat with an unavailable subset,
+with the profile disabled and in the builder. Compare the rendered icons with
+native Bricks. Other uses of the native families may independently load them.
