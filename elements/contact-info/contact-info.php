@@ -68,14 +68,20 @@ class KNK_Contact_Info_Element extends KNK_Base_Element
             return;
         }
 
+        $phoneTargets = [
+            'knk_phonenumber_view' => 'knk_phonenumber_value',
+            'knk_phonenumber_value' => 'knk_phonenumber_value',
+            'knk_mobilenumber_view' => 'knk_mobilenumber_value',
+            'knk_mobilenumber_value' => 'knk_mobilenumber_value',
+        ];
         $href = '';
         if (!empty($this->settings['linking'])) {
             if ($type === 'knk_email' && is_email($value)) {
                 $href = 'mailto:' . $value;
-            } elseif (in_array($type, ['knk_phonenumber_view', 'knk_phonenumber_value'], true)) {
-                $number = trim($options['knk_phonenumber_value'] ?? '');
-                if ($number !== '') {
-                    $href = 'tel:' . $number;
+            } elseif (isset($phoneTargets[$type])) {
+                $number = $options[$phoneTargets[$type]] ?? '';
+                if (is_string($number) && trim($number) !== '') {
+                    $href = 'tel:' . trim($number);
                 }
             } elseif ($type !== 'knk_address') {
                 $href = esc_url($value);
@@ -90,6 +96,8 @@ class KNK_Contact_Info_Element extends KNK_Base_Element
             'knk_email' => 'fa-envelope',
             'knk_phonenumber_view' => 'fa-phone',
             'knk_phonenumber_value' => 'fa-phone',
+            'knk_mobilenumber_view' => 'fa-mobile-screen-button',
+            'knk_mobilenumber_value' => 'fa-mobile-screen-button',
             'knk_address' => 'fa-map-marker-alt',
         ];
         if (!empty($this->settings['icons']) && isset($icons[$type])) {

@@ -132,3 +132,15 @@ load. Switch to unprofiled icons such as heart and WordPress. Verify both
 icons and their original font requests. Repeat with an unavailable subset,
 with the profile disabled and in the builder. Compare the rendered icons with
 native Bricks. Other uses of the native families may independently load them.
+
+## 1.0.19 – Mobile numbers in Contact Info
+
+The Contact Info element reads two optional text fields from the existing
+`knk-kontaktinformationen` options page. Use `knk_mobilenumber_view` for the
+formatted number and `knk_mobilenumber_value` for the international number
+with its country code. Both choices use the international number for the
+`tel:` link and support the mobile phone icon. If the target is empty, the
+formatted number stays visible as plain text. Landline fields stay independent.
+
+Run `wp eval-file wp-content/plugins/knk-bricks-elements/tests/contact-info.php`
+with Bricks and the plugin active. Adjust the directory to the installed slug.
